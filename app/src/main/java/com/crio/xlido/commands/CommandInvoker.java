@@ -7,7 +7,7 @@ import java.util.Map;
 
 public class CommandInvoker{
 
-    private static final Map<String, ICommand> commands = new HashMap<>();
+    private final Map<String, ICommand> commands = new HashMap<>();
  
     // Register the command into the HashMap
     public void register(String commandName, ICommand command){
