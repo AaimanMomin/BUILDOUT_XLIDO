@@ -29,12 +29,8 @@ import com.crio.xlido.services.EventService;
 import com.crio.xlido.services.QuestionService;
 import com.crio.xlido.services.UserService;
 
-  
-
 
 public class App {
-
-
 
      // Initialize repositories
      private final IUserRepository userRepository = new UserRepository();
