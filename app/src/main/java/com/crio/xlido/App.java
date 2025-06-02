@@ -10,8 +10,68 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import com.crio.xlido.commands.AddQuestionCommand;
+import com.crio.xlido.commands.CommandInvoker;
+import com.crio.xlido.commands.CreateEventCommand;
+import com.crio.xlido.commands.CreateUserCommand;
+import com.crio.xlido.commands.DeleteEventCommand;
+import com.crio.xlido.commands.DeleteQuestionCommand;
+import com.crio.xlido.commands.ListQuestionsCommand;
+import com.crio.xlido.commands.ReplyQuestionCommand;
+import com.crio.xlido.commands.UpvoteQuestionCommand;
+import com.crio.xlido.repositories.EventRepository;
+import com.crio.xlido.repositories.IEventRepository;
+import com.crio.xlido.repositories.IQuestionRepository;
+import com.crio.xlido.repositories.IUserRepository;
+import com.crio.xlido.repositories.QuestionRepository;
+import com.crio.xlido.repositories.UserRepository;
+import com.crio.xlido.services.EventService;
+import com.crio.xlido.services.QuestionService;
+import com.crio.xlido.services.UserService;
+
+  
+
 
 public class App {
+
+
+
+     // Initialize repositories
+     private final IUserRepository userRepository = new UserRepository();
+     private final IEventRepository eventRepository = new EventRepository();
+     private final IQuestionRepository questionRepository = new QuestionRepository();
+     
+     // Initialize services
+     private final UserService userService = new UserService(userRepository);
+     private final EventService eventService = new EventService(eventRepository, userRepository);
+     private final QuestionService questionService = new QuestionService(questionRepository, eventRepository, userRepository);
+   
+     // Initialize commands
+     private final CreateUserCommand createUserCommand = new CreateUserCommand(userService);
+     private final CreateEventCommand createEventCommand = new CreateEventCommand(eventService);
+     private final DeleteEventCommand deleteEventCommand = new DeleteEventCommand(eventService);
+     private final AddQuestionCommand addQuestionCommand = new AddQuestionCommand(questionService);
+     private final DeleteQuestionCommand deleteQuestionCommand = new DeleteQuestionCommand(questionService);
+     private final UpvoteQuestionCommand upvoteQuestionCommand = new UpvoteQuestionCommand(questionService);
+     private final ReplyQuestionCommand replyQuestionCommand = new ReplyQuestionCommand(questionService);
+     private final ListQuestionsCommand listQuestionsCommand = new ListQuestionsCommand(questionService);
+    
+     // Initialize commandInvoker
+     private final CommandInvoker commandInvoker = new CommandInvoker();
+ 
+     // Register commands 
+     private void registerCommands(){
+         commandInvoker.register("CREATE_USER",createUserCommand);
+         commandInvoker.register("CREATE_EVENT", createEventCommand);
+         commandInvoker.register("DELETE_EVENT", deleteEventCommand);
+         commandInvoker.register("ADD_QUESTION", addQuestionCommand);
+         commandInvoker.register("DELETE_QUESTION", deleteQuestionCommand);
+         commandInvoker.register("UPVOTE_QUESTION", upvoteQuestionCommand);
+         commandInvoker.register("REPLY_QUESTION", replyQuestionCommand);
+         commandInvoker.register("LIST_QUESTIONS", listQuestionsCommand);
+     }
+ 
+ 
     public static void main(String[] args) {
 
         // Test your code by ading commands in sample_input/sample_input_one.txt
@@ -39,41 +99,60 @@ public class App {
         new App().run(inplace_commands);
  
     }
+
     public void run(List<String> commands){
 
+        registerCommands();
         Iterator<String> it = commands.iterator();
         while(it.hasNext()){
             String line = it.next();
                 if(line == null){
                     break;
                 }
-                List<String> tokens = Arrays.asList(line.split(","));
-
+                
                 try {
-                    //Execute Services
-                    switch(tokens.get(0)){
-                        case "CREATE_USER":
-                        break;
-                        case "CREATE_EVENT":
-                        break;
-                        case "DELETE_EVENT":
-                        break;
-                        case "ADD_QUESTION":
-                        break;
-                        case "DELETE_QUESTION":
-                        break;
-                        case "UPVOTE_QUESTION":
-                        break;
-                        case "REPLY_QUESTION":
-                        break;
-                        case "LIST_QUESTIONS":
-                        break;
-                        default:
-                            throw new RuntimeException("INVALID_COMMAND");
-                }
+                commandInvoker.invoke(line);
                 } catch (Exception e) {
                     System.out.println("ERROR: " + e.getMessage());
                 }
         }
     }
+    // public void run(List<String> commands){
+
+    //     Iterator<String> it = commands.iterator();
+    //     while(it.hasNext()){
+    //         String line = it.next();
+    //             if(line == null){
+    //                 break;
+    //             }
+    //             List<String> tokens = Arrays.asList(line.split(","));
+
+    //             try {
+    //                 //Execute Services
+    //                 switch(tokens.get(0)){
+    //                     case "CREATE_USER":
+    //                     createUserCommand.invoke(tokens);
+    //                     break;
+    //                     case "CREATE_EVENT":
+    //                     break;
+    //                     case "DELETE_EVENT":
+    //                     break;
+    //                     case "ADD_QUESTION":
+    //                     break;
+    //                     case "DELETE_QUESTION":
+    //                     break;
+    //                     case "UPVOTE_QUESTION":
+    //                     break;
+    //                     case "REPLY_QUESTION":
+    //                     break;
+    //                     case "LIST_QUESTIONS":
+    //                     break;
+    //                     default:
+    //                         throw new RuntimeException("INVALID_COMMAND");
+    //             }
+    //             } catch (Exception e) {
+    //                 System.out.println("ERROR: " + e.getMessage());
+    //             }
+    //     }
+    // }
 }
